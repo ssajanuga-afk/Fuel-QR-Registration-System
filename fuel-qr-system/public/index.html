@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fuel QR Registration System</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --bg:       #0b0f1a;
+      --surface:  #111827;
+      --card:     #161d2e;
+      --border:   #1f2d45;
+      --accent:   #00e5ff;
+      --accent2:  #ff6f00;
+      --petrol:   #00bcd4;
+      --diesel:   #ff9800;
+      --electric: #76ff03;
+      --text:     #e0e8f5;
+      --muted:    #6b7a99;
+      --danger:   #ff4757;
+      --success:  #00e676;
+      --mono:     'IBM Plex Mono', monospace;
+      --head:     'Rajdhani', sans-serif;
+      --body:     'Barlow', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      min-height: 100vh;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ─── TOPBAR ─── */
+    .topbar {
+      background: linear-gradient(90deg, #0b0f1a 0%, #0d1828 50%, #0b0f1a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-logo {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--accent), #0077b6);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .topbar-title {
+      font-family: var(--head);
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+    .topbar-title span { color: var(--text); font-weight: 400; }
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ─── LAYOUT ─── */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+    .sidebar-section {
+      padding: 0.4rem 0;
+    }
+    .sidebar-label {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 1.4rem;
+      font-family: var(--mono);
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.65rem 1.4rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-left: 3px solid transparent;
+      font-weight: 500;
+    }
+    .sidebar-item:hover { color: var(--text); background: rgba(0,229,255,0.04); }
+    .sidebar-item.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(0,229,255,0.07);
+    }
+    .sidebar-item i { font-size: 1rem; min-width: 18px; }
+
+    /* ─── CONTENT ─── */
+    .content {
+      padding: 2rem;
+      overflow-y: auto;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ─── PAGE HEADER ─── */
+    .page-header {
+      margin-bottom: 1.8rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header h2 {
+      font-family: var(--head);
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+    .page-header p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    /* ─── CARDS ─── */
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .glass-card h5 {
+      font-family: var(--head);
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ─── FORM CONTROLS ─── */
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+    .form-control, .form-select {
+      background: var(--bg) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+      border-radius: 8px !important;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.9rem;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(0,229,255,0.1) !important;
+      outline: none;
+    }
+    .form-control::placeholder { color: var(--muted); }
+    .form-select option { background: var(--surface); color: var(--text); }
+
+    /* ─── BUTTONS ─── */
+    .btn-accent {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--head);
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.6rem 1.4rem;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-accent:hover { background: #33eaff; transform: translateY(-1px); color: #000; }
+    .btn-accent:active { transform: translateY(0); }
+
+    .btn-warm {
+      background: var(--accent2);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--head);
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.6rem 1.4rem;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .btn-warm:hover { background: #ffa733; transform: translateY(-1px); color: #000; }
+
+    .btn-danger-custom {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--head);
+      font-weight: 700;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-danger-custom:hover { background: #ff6b7a; color: #fff; }
+
+    .btn-outline-accent {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      font-family: var(--head);
+      font-weight: 600;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-outline-accent:hover { background: rgba(0,229,255,0.1); color: var(--accent); }
+
+    /* ─── ALERT TOAST ─── */
+    #toast-container {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      z-index: 9999;
+      width: 360px;
+    }
+    .toast-msg {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-family: var(--body);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: slideIn 0.3s ease;
+      border-left: 4px solid;
+    }
+    .toast-msg.success { background: #0d2618; border-color: var(--success); color: #b9ffdb; }
+    .toast-msg.error   { background: #1f0a0e; border-color: var(--danger); color: #ffb3bc; }
+    .toast-msg.info    { background: #081a24; border-color: var(--accent); color: #b3f0ff; }
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ─── TABLE ─── */
+    .vehicle-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+    .vehicle-table thead th {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .vehicle-table tbody tr {
+      background: var(--bg);
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .vehicle-table tbody tr:hover { background: rgba(0,229,255,0.04); }
+    .vehicle-table tbody td {
+      padding: 0.7rem 1rem;
+      font-size: 0.87rem;
+      border-top: 1px solid rgba(31,45,69,0.5);
+    }
+    .vehicle-table tbody tr:first-child td { border-top: none; }
+
+    /* ─── FUEL BADGE ─── */
+    .fuel-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      font-weight: 500;
+    }
+    .fuel-petrol   { background: rgba(0,188,212,0.15); color: var(--petrol); }
+    .fuel-diesel   { background: rgba(255,152,0,0.15);  color: var(--diesel); }
+    .fuel-electric { background: rgba(118,255,3,0.15);  color: var(--electric); }
+
+    /* ─── STATS CARDS ─── */
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+    .stat-val {
+      font-family: var(--head);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 6px; font-family: var(--mono); letter-spacing: 1px; }
+    .stat-icon { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 2.5rem; color: rgba(0,229,255,0.06); }
+
+    /* ─── QR Display ─── */
+    .qr-display {
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+    .qr-display img { display: block; width: 160px; height: 160px; }
+
+    /* ─── SEARCH GROUP ─── */
+    .search-group {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .search-group .form-control { flex: 1; }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ─── LOADING ─── */
+    .spinner-small {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── MODAL ─── */
+    .modal-content {
+      background: var(--card) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 14px !important;
+      color: var(--text) !important;
+    }
+    .modal-header {
+      border-bottom: 1px solid var(--border) !important;
+      padding: 1.2rem 1.5rem !important;
+    }
+    .modal-title { font-family: var(--head); font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+    .modal-footer { border-top: 1px solid var(--border) !important; }
+    .btn-close { filter: invert(1) opacity(0.5); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     TOPBAR
+══════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">⛽</div>
+    <div class="topbar-title">FUEL<span>QR</span></div>
+  </div>
+  <div class="topbar-status">
+    <div class="status-dot"></div>
+    <span id="server-status">CONNECTING...</span>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════
+     MAIN LAYOUT
+══════════════════════════════════ -->
+<div class="main-layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Overview</div>
+      <div class="sidebar-item active" data-panel="dashboard">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Vehicles</div>
+      <div class="sidebar-item" data-panel="register">
+        <i class="bi bi-plus-circle-fill"></i> Register Vehicle
+      </div>
+      <div class="sidebar-item" data-panel="all-vehicles">
+        <i class="bi bi-list-ul"></i> All Vehicles
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Search</div>
+      <div class="sidebar-item" data-panel="search-regno">
+        <i class="bi bi-search"></i> By Reg No
+      </div>
+      <div class="sidebar-item" data-panel="search-name">
+        <i class="bi bi-person-fill"></i> By Name
+      </div>
+      <div class="sidebar-item" data-panel="search-email">
+        <i class="bi bi-envelope-fill"></i> By Email
+      </div>
+      <div class="sidebar-item" data-panel="search-station">
+        <i class="bi bi-geo-alt-fill"></i> By Station
+      </div>
+      <div class="sidebar-item" data-panel="search-fueltype">
+        <i class="bi bi-droplet-fill"></i> By Fuel Type
+      </div>
+      <div class="sidebar-item" data-panel="search-nic">
+        <i class="bi bi-card-text"></i> By NIC
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Manage</div>
+      <div class="sidebar-item" data-panel="update-vehicle">
+        <i class="bi bi-pencil-fill"></i> Update Vehicle
+      </div>
+      <div class="sidebar-item" data-panel="delete-vehicle">
+        <i class="bi bi-trash-fill"></i> Delete Vehicle
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <h2><i class="bi bi-grid-1x2-fill me-2" style="color:var(--accent)"></i>Dashboard</h2>
+        <p>Fuel QR Registration System — Live Overview</p>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-total">—</div>
+            <div class="stat-label">Total Vehicles</div>
+            <div class="stat-icon"><i class="bi bi-car-front-fill"></i></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card" style="--accent: var(--petrol)">
+            <div class="stat-val" id="stat-petrol" style="color:var(--petrol)">—</div>
+            <div class="stat-label">Petrol</div>
+            <div class="stat-icon" style="color:rgba(0,188,212,0.06)"><i class="bi bi-droplet-fill"></i></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-diesel" style="color:var(--diesel)">—</div>
+            <div class="stat-label">Diesel</div>
+            <div class="stat-icon" style="color:rgba(255,152,0,0.06)"><i class="bi bi-fuel-pump-fill"></i></div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-val" id="stat-electric" style="color:var(--electric)">—</div>
+            <div class="stat-label">Electric</div>
+            <div class="stat-icon" style="color:rgba(118,255,3,0.06)"><i class="bi bi-lightning-fill"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h5><i class="bi bi-clock-history"></i> Recently Registered Vehicles</h5>
+        <div id="recent-vehicles">
+          <div class="empty-state"><i class="bi bi-hourglass-split d-block"></i><p>Loading recent vehicles...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REGISTER ── -->
+    <div class="panel" id="panel-register">
+      <div class="page-header">
+        <h2><i class="bi bi-plus-circle-fill me-2" style="color:var(--accent)"></i>Register Vehicle</h2>
+        <p>Add a new vehicle to the fuel QR system</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-car-front-fill"></i> Vehicle Information</h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Registration Number *</label>
+            <input type="text" class="form-control" id="reg-RegNo" placeholder="e.g. ABC-1234"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">First Name *</label>
+            <input type="text" class="form-control" id="reg-FirstName" placeholder="Kamal"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Last Name *</label>
+            <input type="text" class="form-control" id="reg-LastName" placeholder="Perera"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" id="reg-Email" placeholder="kamal@gmail.com"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Owner NIC *</label>
+            <input type="text" class="form-control" id="reg-OwnerNIC" placeholder="123456789V"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Vehicle Model *</label>
+            <input type="text" class="form-control" id="reg-VehicleModel" placeholder="Toyota Vitz"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Nearest Fuel Station *</label>
+            <input type="text" class="form-control" id="reg-NearestStation" placeholder="Colombo City Fuel"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Fuel Type *</label>
+            <select class="form-select" id="reg-FuelType">
+              <option value="">— Select Fuel Type —</option>
+              <option value="Petrol">⛽ Petrol</option>
+              <option value="Diesel">🛢️ Diesel</option>
+              <option value="Electric">⚡ Electric</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-accent" id="btn-register">
+              <i class="bi bi-qr-code me-2"></i>Register &amp; Generate QR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Result -->
+      <div class="glass-card d-none" id="register-result">
+        <h5><i class="bi bi-check-circle-fill" style="color:var(--success)"></i> Registration Successful</h5>
+        <div class="row g-4 align-items-center">
+          <div class="col-md-4 text-center">
+            <div class="qr-display mx-auto">
+              <img id="qr-img" src="" alt="QR Code"/>
+            </div>
+            <p class="mt-2" style="font-family:var(--mono);font-size:0.8rem;color:var(--muted)">
+              <span id="qr-regno"></span>
+            </p>
+          </div>
+          <div class="col-md-8">
+            <pre id="reg-json" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:0.8rem;color:var(--accent);overflow-x:auto;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ALL VEHICLES ── -->
+    <div class="panel" id="panel-all-vehicles">
+      <div class="page-header d-flex justify-content-between align-items-start">
+        <div>
+          <h2><i class="bi bi-list-ul me-2" style="color:var(--accent)"></i>All Vehicles</h2>
+          <p>Full list of registered vehicles</p>
+        </div>
+        <button class="btn btn-outline-accent btn-sm" id="btn-refresh-all">
+          <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+      </div>
+      <div class="glass-card">
+        <div id="all-vehicles-container">
+          <div class="empty-state"><i class="bi bi-hourglass-split d-block"></i><p>Loading...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SEARCH BY REGNO ── -->
+    <div class="panel" id="panel-search-regno">
+      <div class="page-header">
+        <h2><i class="bi bi-search me-2" style="color:var(--accent)"></i>Search by Reg No</h2>
+        <p>Find a specific vehicle by registration number</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-car-front"></i> Enter Registration Number</h5>
+        <div class="search-group">
+          <input type="text" class="form-control" id="search-regno-input" placeholder="e.g. ABC-1234"/>
+          <button class="btn btn-accent" id="btn-search-regno"><i class="bi bi-search me-1"></i>Search</button>
+        </div>
+      </div>
+      <div id="search-regno-result"></div>
+    </div>
+
+    <!-- ── SEARCH BY NAME ── -->
+    <div class="panel" id="panel-search-name">
+      <div class="page-header">
+        <h2><i class="bi bi-person-fill me-2" style="color:var(--accent)"></i>Search by Name</h2>
+        <p>Find vehicles by owner's first or last name</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-person-badge"></i> Search Options</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            <div class="search-group">
+              <input type="text" class="form-control" id="search-firstname-input" placeholder="Kamal"/>
+              <button class="btn btn-accent" id="btn-search-firstname"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Name</label>
+            <div class="search-group">
+              <input type="text" class="form-control" id="search-lastname-input" placeholder="Perera"/>
+              <button class="btn btn-accent" id="btn-search-lastname"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="search-name-result"></div>
+    </div>
+
+    <!-- ── SEARCH BY EMAIL ── -->
+    <div class="panel" id="panel-search-email">
+      <div class="page-header">
+        <h2><i class="bi bi-envelope-fill me-2" style="color:var(--accent)"></i>Search by Email</h2>
+        <p>Find vehicles by owner's email address</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-at"></i> Enter Email</h5>
+        <div class="search-group">
+          <input type="text" class="form-control" id="search-email-input" placeholder="kamal@gmail.com"/>
+          <button class="btn btn-accent" id="btn-search-email"><i class="bi bi-search me-1"></i>Search</button>
+        </div>
+      </div>
+      <div id="search-email-result"></div>
+    </div>
+
+    <!-- ── SEARCH BY STATION ── -->
+    <div class="panel" id="panel-search-station">
+      <div class="page-header">
+        <h2><i class="bi bi-geo-alt-fill me-2" style="color:var(--accent)"></i>Search by Fuel Station</h2>
+        <p>Find all vehicles assigned to a nearest fuel station</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-geo-alt"></i> Enter Station Name</h5>
+        <div class="search-group">
+          <input type="text" class="form-control" id="search-station-input" placeholder="Colombo City Fuel"/>
+          <button class="btn btn-accent" id="btn-search-station"><i class="bi bi-search me-1"></i>Search</button>
+        </div>
+      </div>
+      <div id="search-station-result"></div>
+    </div>
+
+    <!-- ── SEARCH BY FUEL TYPE ── -->
+    <div class="panel" id="panel-search-fueltype">
+      <div class="page-header">
+        <h2><i class="bi bi-droplet-fill me-2" style="color:var(--accent)"></i>Search by Fuel Type</h2>
+        <p>Filter vehicles by their fuel type</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-filter"></i> Select Fuel Type</h5>
+        <div class="row g-3">
+          <div class="col-auto">
+            <button class="btn btn-outline-accent" id="btn-ft-petrol" data-ft="Petrol">⛽ Petrol</button>
+          </div>
+          <div class="col-auto">
+            <button class="btn btn-warm" id="btn-ft-diesel" data-ft="Diesel">🛢️ Diesel</button>
+          </div>
+          <div class="col-auto">
+            <button class="btn" style="background:var(--electric);color:#000;border-radius:8px;font-family:var(--head);font-weight:700;" id="btn-ft-electric" data-ft="Electric">⚡ Electric</button>
+          </div>
+        </div>
+      </div>
+      <div id="search-fueltype-result"></div>
+    </div>
+
+    <!-- ── SEARCH BY NIC ── -->
+    <div class="panel" id="panel-search-nic">
+      <div class="page-header">
+        <h2><i class="bi bi-card-text me-2" style="color:var(--accent)"></i>Search by NIC</h2>
+        <p>Find vehicles by owner's National Identity Card number</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-card-text"></i> Enter NIC</h5>
+        <div class="search-group">
+          <input type="text" class="form-control" id="search-nic-input" placeholder="123456789V"/>
+          <button class="btn btn-accent" id="btn-search-nic"><i class="bi bi-search me-1"></i>Search</button>
+        </div>
+      </div>
+      <div id="search-nic-result"></div>
+    </div>
+
+    <!-- ── UPDATE ── -->
+    <div class="panel" id="panel-update-vehicle">
+      <div class="page-header">
+        <h2><i class="bi bi-pencil-fill me-2" style="color:var(--accent)"></i>Update Vehicle</h2>
+        <p>Modify vehicle details by registration number or owner's first name</p>
+      </div>
+
+      <div class="glass-card">
+        <h5><i class="bi bi-search"></i> Find Vehicle to Update</h5>
+        <div class="row g-3 mb-3">
+          <div class="col-md-5">
+            <label class="form-label">Update by Reg No</label>
+            <div class="search-group">
+              <input type="text" class="form-control" id="update-search-regno" placeholder="ABC-1234"/>
+              <button class="btn btn-accent" id="btn-load-for-update">Load</button>
+            </div>
+          </div>
+          <div class="col-md-2 d-flex align-items-end justify-content-center">
+            <span style="color:var(--muted);font-size:0.8rem">— OR —</span>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Update by First Name (bulk)</label>
+            <div class="search-group">
+              <input type="text" class="form-control" id="update-firstname" placeholder="Kamal"/>
+              <button class="btn btn-warm" id="btn-update-by-firstname">Update</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card d-none" id="update-form-card">
+        <h5><i class="bi bi-pencil-square"></i> Edit Vehicle — <span id="update-regno-label" style="color:var(--text)"></span></h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-control" id="upd-FirstName"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="upd-LastName"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="upd-Email"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Owner NIC</label>
+            <input type="text" class="form-control" id="upd-OwnerNIC"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Vehicle Model</label>
+            <input type="text" class="form-control" id="upd-VehicleModel"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Nearest Station</label>
+            <input type="text" class="form-control" id="upd-NearestStation"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Fuel Type</label>
+            <select class="form-select" id="upd-FuelType">
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electric">Electric</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-accent" id="btn-save-update">
+              <i class="bi bi-check-lg me-2"></i>Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk first name update fields -->
+      <div class="glass-card d-none" id="bulk-update-card">
+        <h5><i class="bi bi-people-fill"></i> Bulk Update Fields (by First Name)</h5>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem">Fill only the fields you want to update. Empty fields will be ignored.</p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">New Email</label>
+            <input type="email" class="form-control" id="bulk-Email" placeholder="(leave blank to skip)"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">New Nearest Station</label>
+            <input type="text" class="form-control" id="bulk-NearestStation" placeholder="(leave blank to skip)"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">New Fuel Type</label>
+            <select class="form-select" id="bulk-FuelType">
+              <option value="">— No change —</option>
+              <option value="Petrol">Petrol</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electric">Electric</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DELETE ── -->
+    <div class="panel" id="panel-delete-vehicle">
+      <div class="page-header">
+        <h2><i class="bi bi-trash-fill me-2" style="color:var(--danger)"></i>Delete Vehicle</h2>
+        <p>Permanently remove a vehicle by registration number</p>
+      </div>
+      <div class="glass-card">
+        <h5><i class="bi bi-exclamation-triangle-fill" style="color:var(--danger)"></i> Delete by Reg No</h5>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem">This action is irreversible. Please double-check the registration number.</p>
+        <div class="search-group mb-3">
+          <input type="text" class="form-control" id="delete-regno-input" placeholder="e.g. ABC-1234"/>
+          <button class="btn btn-outline-accent" id="btn-preview-delete">Preview</button>
+        </div>
+        <div id="delete-preview"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════
+     VEHICLE DETAIL MODAL
+══════════════════════════════════ -->
+<div class="modal fade" id="vehicleModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-car-front-fill me-2"></i>Vehicle Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modal-body-content"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-accent btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════
+     SCRIPTS
+══════════════════════════════════ -->
+<!-- jQuery (jQuery Use #1-5 throughout) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const API = '/api/vehicles';
+
+/* ─────────────────────────────────────────
+   UTILITY FUNCTIONS
+───────────────────────────────────────── */
+function toast(msg, type = 'info') {
+  const icon = type === 'success' ? 'bi-check-circle-fill' : type === 'error' ? 'bi-x-circle-fill' : 'bi-info-circle-fill';
+  const $t = $(`<div class="toast-msg ${type}"><i class="bi ${icon}" style="margin-top:2px"></i><span>${msg}</span></div>`);
+  $('#toast-container').append($t);
+  setTimeout(() => $t.fadeOut(400, function(){ $(this).remove(); }), 3500);
+}
+
+function fuelBadge(type) {
+  const cls = { Petrol:'fuel-petrol', Diesel:'fuel-diesel', Electric:'fuel-electric' }[type] || '';
+  return `<span class="fuel-badge ${cls}">${type}</span>`;
+}
+
+function buildTable(vehicles, showActions = false) {
+  if (!vehicles || vehicles.length === 0) {
+    return `<div class="empty-state"><i class="bi bi-inbox d-block"></i><p>No vehicles found.</p></div>`;
+  }
+  let rows = vehicles.map(v => `
+    <tr class="vehicle-row" data-id="${v._id}" data-regno="${v.RegNo}">
+      <td><span style="font-family:var(--mono);font-size:0.82rem;color:var(--accent)">${v.RegNo}</span></td>
+      <td>${v.FirstName} ${v.LastName}</td>
+      <td style="font-size:0.82rem;color:var(--muted)">${v.Email}</td>
+      <td>${fuelBadge(v.FuelType)}</td>
+      <td style="font-size:0.82rem">${v.VehicleModel}</td>
+      <td style="font-size:0.82rem;color:var(--muted)">${v.NearestStation}</td>
+      ${showActions ? `<td><button class="btn btn-danger-custom btn-sm btn-delete-row" data-regno="${v.RegNo}">Delete</button></td>` : ''}
+    </tr>
+  `).join('');
+
+  return `
+    <div style="overflow-x:auto">
+      <table class="vehicle-table">
+        <thead>
+          <tr>
+            <th>Reg No</th><th>Owner</th><th>Email</th><th>Fuel</th><th>Model</th><th>Station</th>
+            ${showActions ? '<th>Action</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:8px">
+        <i class="bi bi-info-circle me-1"></i>${vehicles.length} record(s) found. Click a row to view details.
+      </p>
+    </div>`;
+}
+
+function buildDetailModal(v) {
+  const qrHtml = v.QRCode && v.QRCode.startsWith('data:image')
+    ? `<div class="qr-display mx-auto mb-2"><img src="${v.QRCode}" style="width:140px;height:140px"/></div>`
+    : `<div class="qr-display mx-auto mb-2" style="background:#eee;width:140px;height:140px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:0.7rem;color:#333">${v.RegNo}</div>`;
+
+  return `
+    <div class="row g-4">
+      <div class="col-md-4 text-center">
+        ${qrHtml}
+        <p style="font-family:var(--mono);font-size:0.8rem;color:var(--muted)">${v.RegNo}</p>
+        ${fuelBadge(v.FuelType)}
+      </div>
+      <div class="col-md-8">
+        <table class="table table-sm" style="color:var(--text)">
+          <tbody>
+            <tr><td class="text-muted" style="width:40%">Reg No</td><td><strong>${v.RegNo}</strong></td></tr>
+            <tr><td class="text-muted">Owner</td><td>${v.FirstName} ${v.LastName}</td></tr>
+            <tr><td class="text-muted">Email</td><td>${v.Email}</td></tr>
+            <tr><td class="text-muted">NIC</td><td>${v.OwnerNIC}</td></tr>
+            <tr><td class="text-muted">Model</td><td>${v.VehicleModel}</td></tr>
+            <tr><td class="text-muted">Fuel Type</td><td>${fuelBadge(v.FuelType)}</td></tr>
+            <tr><td class="text-muted">Nearest Station</td><td>${v.NearestStation}</td></tr>
+            <tr><td class="text-muted">Registered</td><td>${new Date(v.createdAt).toLocaleString()}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ─────────────────────────────────────────
+   JQUERY USE #1: Sidebar navigation
+───────────────────────────────────────── */
+$(document).on('click', '.sidebar-item', function () {
+  $('.sidebar-item').removeClass('active');
+  $(this).addClass('active');
+  const panel = $(this).data('panel');
+  $('.panel').removeClass('active');
+  $('#panel-' + panel).addClass('active');
+
+  // Auto-load panels
+  if (panel === 'dashboard') loadDashboard();
+  if (panel === 'all-vehicles') loadAllVehicles();
+});
+
+/* ─────────────────────────────────────────
+   JQUERY USE #2: Ajax - Load Dashboard
+───────────────────────────────────────── */
+function loadDashboard() {
+  $.ajax({
+    url: API,
+    method: 'GET',
+    success: function (res) {
+      const vehicles = res.data || [];
+      $('#stat-total').text(vehicles.length);
+      $('#stat-petrol').text(vehicles.filter(v => v.FuelType === 'Petrol').length);
+      $('#stat-diesel').text(vehicles.filter(v => v.FuelType === 'Diesel').length);
+      $('#stat-electric').text(vehicles.filter(v => v.FuelType === 'Electric').length);
+      $('#server-status').text('API ONLINE');
+
+      const recent = vehicles.slice(0, 5);
+      if (recent.length === 0) {
+        $('#recent-vehicles').html('<div class="empty-state"><i class="bi bi-inbox d-block"></i><p>No vehicles registered yet.</p></div>');
+      } else {
+        $('#recent-vehicles').html(buildTable(recent));
+      }
+    },
+    error: function () {
+      $('#server-status').text('API OFFLINE');
+      toast('Cannot connect to server. Is the backend running?', 'error');
+    }
+  });
+}
+
+/* ─────────────────────────────────────────
+   JQUERY USE #3: Ajax - Register Vehicle
+───────────────────────────────────────── */
+$('#btn-register').on('click', function () {
+  const data = {
+    RegNo:          $('#reg-RegNo').val().trim(),
+    FirstName:      $('#reg-FirstName').val().trim(),
+    LastName:       $('#reg-LastName').val().trim(),
+    Email:          $('#reg-Email').val().trim(),
+    NearestStation: $('#reg-NearestStation').val().trim(),
+    FuelType:       $('#reg-FuelType').val(),
+    OwnerNIC:       $('#reg-OwnerNIC').val().trim(),
+    VehicleModel:   $('#reg-VehicleModel').val().trim()
+  };
+
+  if (!data.RegNo || !data.FirstName || !data.LastName || !data.Email || !data.FuelType || !data.NearestStation || !data.OwnerNIC || !data.VehicleModel) {
+    toast('Please fill all required fields.', 'error');
+    return;
+  }
+
+  const $btn = $(this);
+  $btn.html('<span class="spinner-small"></span> Registering...');
+  $btn.prop('disabled', true);
+
+  $.ajax({
+    url: API,
+    method: 'POST',
+    contentType: 'application/json',
+    data: JSON.stringify(data),
+    success: function (res) {
+      toast('Vehicle registered successfully! QR generated.', 'success');
+      const v = res.data;
+      $('#register-result').removeClass('d-none');
+      $('#qr-img').attr('src', v.QRCode || '');
+      $('#qr-regno').text(v.RegNo);
+      $('#reg-json').text(JSON.stringify({
+        RegNo: v.RegNo, FirstName: v.FirstName, LastName: v.LastName,
+        Email: v.Email, NearestStation: v.NearestStation, FuelType: v.FuelType,
+        OwnerNIC: v.OwnerNIC, VehicleModel: v.VehicleModel, QRCode: v.RegNo + '_QR'
+      }, null, 2));
+      // Clear form
+      $('#reg-RegNo,#reg-FirstName,#reg-LastName,#reg-Email,#reg-NearestStation,#reg-OwnerNIC,#reg-VehicleModel').val('');
+      $('#reg-FuelType').val('');
+    },
+    error: function (xhr) {
+      const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Registration failed.';
+      toast(msg, 'error');
+    },
+    complete: function () {
+      $btn.html('<i class="bi bi-qr-code me-2"></i>Register & Generate QR');
+      $btn.prop('disabled', false);
+    }
+  });
+});
+
+/* ─────────────────────────────────────────
+   JQUERY USE #4: Ajax - Load All Vehicles
+───────────────────────────────────────── */
+function loadAllVehicles() {
+  $('#all-vehicles-container').html('<div class="empty-state"><div class="spinner-small mx-auto mb-2"></div><p>Loading vehicles...</p></div>');
+  $.ajax({
+    url: API,
+    method: 'GET',
+    success: function (res) {
+      $('#all-vehicles-container').html(buildTable(res.data, true));
+    },
+    error: function () {
+      toast('Failed to load vehicles.', 'error');
+      $('#all-vehicles-container').html('<div class="empty-state"><i class="bi bi-exclamation-triangle d-block"></i><p>Failed to load data.</p></div>');
+    }
+  });
+}
+
+$('#btn-refresh-all').on('click', loadAllVehicles);
+
+/* ─────────────────────────────────────────
+   JQUERY USE #5: Click row -> Show modal
+───────────────────────────────────────── */
+$(document).on('click', '.vehicle-row', function (e) {
+  if ($(e.target).hasClass('btn-delete-row')) return;
+  const regNo = $(this).data('regno');
+  $.ajax({
+    url: API + '/regno/' + encodeURIComponent(regNo),
+    method: 'GET',
+    success: function (res) {
+      $('#modal-body-content').html(buildDetailModal(res.data));
+      new bootstrap.Modal('#vehicleModal').show();
+    },
+    error: function () { toast('Could not load vehicle details.', 'error'); }
+  });
+});
+
+/* ─────────────────────────────────────────
+   SEARCH HANDLERS (Ajax)
+───────────────────────────────────────── */
+function searchAndShow(url, $target) {
+  $target.html('<div class="empty-state"><div class="spinner-small mx-auto"></div></div>');
+  $.ajax({
+    url: url,
+    method: 'GET',
+    success: function (res) {
+      const vehicles = res.data ? (Array.isArray(res.data) ? res.data : [res.data]) : [];
+      $target.html(`<div class="glass-card">${buildTable(vehicles)}</div>`);
+    },
+    error: function (xhr) {
+      const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Not found.';
+      $target.html('');
+      toast(msg, 'error');
+    }
+  });
+}
+
+$('#btn-search-regno').on('click', function () {
+  const v = $('#search-regno-input').val().trim();
+  if (!v) { toast('Enter a registration number.', 'error'); return; }
+  searchAndShow(API + '/regno/' + encodeURIComponent(v), $('#search-regno-result'));
+});
+$('#search-regno-input').on('keypress', function (e) { if (e.which === 13) $('#btn-search-regno').click(); });
+
+$('#btn-search-firstname').on('click', function () {
+  const v = $('#search-firstname-input').val().trim();
+  if (!v) { toast('Enter a first name.', 'error'); return; }
+  searchAndShow(API + '/firstname/' + encodeURIComponent(v), $('#search-name-result'));
+});
+$('#btn-search-lastname').on('click', function () {
+  const v = $('#search-lastname-input').val().trim();
+  if (!v) { toast('Enter a last name.', 'error'); return; }
+  searchAndShow(API + '/lastname/' + encodeURIComponent(v), $('#search-name-result'));
+});
+
+$('#btn-search-email').on('click', function () {
+  const v = $('#search-email-input').val().trim();
+  if (!v) { toast('Enter an email.', 'error'); return; }
+  searchAndShow(API + '/email/' + encodeURIComponent(v), $('#search-email-result'));
+});
+
+$('#btn-search-station').on('click', function () {
+  const v = $('#search-station-input').val().trim();
+  if (!v) { toast('Enter a station name.', 'error'); return; }
+  searchAndShow(API + '/station/' + encodeURIComponent(v), $('#search-station-result'));
+});
+
+$('[data-ft]').on('click', function () {
+  const ft = $(this).data('ft');
+  searchAndShow(API + '/fueltype/' + ft, $('#search-fueltype-result'));
+});
+
+$('#btn-search-nic').on('click', function () {
+  const v = $('#search-nic-input').val().trim();
+  if (!v) { toast('Enter a NIC.', 'error'); return; }
+  searchAndShow(API + '/nic/' + encodeURIComponent(v), $('#search-nic-result'));
+});
+
+/* ─────────────────────────────────────────
+   UPDATE HANDLERS
+───────────────────────────────────────── */
+$('#btn-load-for-update').on('click', function () {
+  const regNo = $('#update-search-regno').val().trim();
+  if (!regNo) { toast('Enter a registration number.', 'error'); return; }
+  $.ajax({
+    url: API + '/regno/' + encodeURIComponent(regNo),
+    method: 'GET',
+    success: function (res) {
+      const v = res.data;
+      $('#upd-FirstName').val(v.FirstName);
+      $('#upd-LastName').val(v.LastName);
+      $('#upd-Email').val(v.Email);
+      $('#upd-OwnerNIC').val(v.OwnerNIC);
+      $('#upd-VehicleModel').val(v.VehicleModel);
+      $('#upd-NearestStation').val(v.NearestStation);
+      $('#upd-FuelType').val(v.FuelType);
+      $('#update-regno-label').text(v.RegNo);
+      $('#update-form-card').removeClass('d-none');
+      $('#bulk-update-card').addClass('d-none');
+      toast('Vehicle loaded. Edit and save.', 'info');
+    },
+    error: function () { toast('Vehicle not found.', 'error'); }
+  });
+});
+
+$('#btn-save-update').on('click', function () {
+  const regNo = $('#update-search-regno').val().trim();
+  const payload = {
+    FirstName:      $('#upd-FirstName').val().trim(),
+    LastName:       $('#upd-LastName').val().trim(),
+    Email:          $('#upd-Email').val().trim(),
+    OwnerNIC:       $('#upd-OwnerNIC').val().trim(),
+    VehicleModel:   $('#upd-VehicleModel').val().trim(),
+    NearestStation: $('#upd-NearestStation').val().trim(),
+    FuelType:       $('#upd-FuelType').val()
+  };
+  $.ajax({
+    url: API + '/regno/' + encodeURIComponent(regNo),
+    method: 'PUT',
+    contentType: 'application/json',
+    data: JSON.stringify(payload),
+    success: function () {
+      toast('Vehicle updated successfully!', 'success');
+      $('#update-form-card').addClass('d-none');
+      $('#update-search-regno').val('');
+    },
+    error: function (xhr) {
+      const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Update failed.';
+      toast(msg, 'error');
+    }
+  });
+});
+
+$('#btn-update-by-firstname').on('click', function () {
+  const firstName = $('#update-firstname').val().trim();
+  if (!firstName) { toast('Enter a first name.', 'error'); return; }
+
+  const payload = {};
+  const email = $('#bulk-Email').val().trim();
+  const station = $('#bulk-NearestStation').val().trim();
+  const ft = $('#bulk-FuelType').val();
+  if (email) payload.Email = email;
+  if (station) payload.NearestStation = station;
+  if (ft) payload.FuelType = ft;
+
+  if (Object.keys(payload).length === 0) {
+    $('#bulk-update-card').removeClass('d-none');
+    toast('Fill in the fields you want to update, then click again.', 'info');
+    return;
+  }
+
+  $.ajax({
+    url: API + '/firstname/' + encodeURIComponent(firstName),
+    method: 'PUT',
+    contentType: 'application/json',
+    data: JSON.stringify(payload),
+    success: function (res) {
+      toast(res.message || 'Updated successfully!', 'success');
+      $('#bulk-update-card').addClass('d-none');
+      $('#bulk-Email,#bulk-NearestStation').val('');
+      $('#bulk-FuelType').val('');
+    },
+    error: function (xhr) {
+      const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Update failed.';
+      toast(msg, 'error');
+    }
+  });
+});
+
+/* ─────────────────────────────────────────
+   DELETE HANDLERS
+───────────────────────────────────────── */
+$('#btn-preview-delete').on('click', function () {
+  const regNo = $('#delete-regno-input').val().trim();
+  if (!regNo) { toast('Enter a registration number.', 'error'); return; }
+
+  $.ajax({
+    url: API + '/regno/' + encodeURIComponent(regNo),
+    method: 'GET',
+    success: function (res) {
+      const v = res.data;
+      $('#delete-preview').html(`
+        <div class="glass-card" style="border-color:var(--danger)">
+          <h5 style="color:var(--danger)"><i class="bi bi-exclamation-triangle-fill"></i> Confirm Deletion</h5>
+          <p style="font-size:0.88rem;margin-bottom:1rem">You are about to delete: <strong>${v.FirstName} ${v.LastName}</strong> — <span style="font-family:var(--mono);color:var(--accent)">${v.RegNo}</span> (${v.VehicleModel}, ${v.FuelType})</p>
+          <button class="btn btn-danger-custom" id="btn-confirm-delete" data-regno="${v.RegNo}">
+            <i class="bi bi-trash-fill me-2"></i>Yes, Delete Permanently
+          </button>
+          <button class="btn btn-outline-accent ms-2" id="btn-cancel-delete">Cancel</button>
+        </div>`);
+    },
+    error: function () { toast('Vehicle not found.', 'error'); }
+  });
+});
+
+$(document).on('click', '#btn-confirm-delete', function () {
+  const regNo = $(this).data('regno');
+  $.ajax({
+    url: API + '/regno/' + encodeURIComponent(regNo),
+    method: 'DELETE',
+    success: function (res) {
+      toast(res.message || 'Vehicle deleted.', 'success');
+      $('#delete-preview').html('');
+      $('#delete-regno-input').val('');
+    },
+    error: function () { toast('Deletion failed.', 'error'); }
+  });
+});
+
+$(document).on('click', '#btn-cancel-delete', function () {
+  $('#delete-preview').html('');
+});
+
+// Delete from All Vehicles table
+$(document).on('click', '.btn-delete-row', function (e) {
+  e.stopPropagation();
+  const regNo = $(this).data('regno');
+  if (!confirm(`Delete vehicle ${regNo}?`)) return;
+  $.ajax({
+    url: API + '/regno/' + encodeURIComponent(regNo),
+    method: 'DELETE',
+    success: function () {
+      toast(`${regNo} deleted.`, 'success');
+      loadAllVehicles();
+    },
+    error: function () { toast('Deletion failed.', 'error'); }
+  });
+});
+
+/* ─────────────────────────────────────────
+   INIT
+───────────────────────────────────────── */
+$(document).ready(function () {
+  loadDashboard();
+});
+</script>
+
+</body>
+</html>
